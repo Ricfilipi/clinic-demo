@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larkmeadow Clinic (Demo)</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--bg:#fbf8f2;--card:#fff;--ink:#1f3a36;--soft:#52685f;--teal:#1f6f66;--teal-dark:#17574f;--mint:#e3f1ea;--peach:#fbe6d6;--sky:#e2eef6;--line:#dfe6dd;--field:#7d9189;--error:#a3341f}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  [hidden]{display:none!important}
+  .wrap{width:min(1040px,100% - 32px);margin:0 auto}
+  .demo{background:#ffe6a8;color:#4a3500;text-align:center;font-size:13px;font-weight:700;padding:7px 12px}
+  .skip{position:absolute;left:-9999px}
+  .skip:focus{left:8px;top:8px;background:#fff;padding:8px 12px;border-radius:8px;z-index:2}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;padding:14px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-size:21px;font-weight:700}
+  nav ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
+  nav a{color:var(--soft);text-decoration:none;font-size:15px;display:inline-block;padding:4px 0}
+  nav a:hover{color:var(--teal);text-decoration:underline}
+  h1,h2,h3{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;line-height:1.18}
+  h1{font-size:clamp(34px,5.4vw,56px);margin:0 0 16px}
+  h2{font-size:clamp(26px,4vw,34px);margin:0 0 8px}
+  h3{font-size:19px;margin:0 0 6px}
+  p{margin:0 0 14px;color:var(--soft)}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:28px 0 36px}
+  .hero p{font-size:18px}
+  .hero svg{width:100%;height:auto;display:block}
+  .tag{display:inline-block;background:var(--mint);color:var(--teal-dark);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;margin-bottom:16px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .btn{display:inline-block;background:var(--teal);color:#fff;font:inherit;font-weight:700;border:2px solid var(--teal);border-radius:99px;padding:11px 24px;text-decoration:none;cursor:pointer}
+  .btn:hover{background:var(--teal-dark);border-color:var(--teal-dark)}
+  .btn.ghost{background:transparent;color:var(--teal)}
+  .btn.ghost:hover{background:var(--mint)}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;margin:0 0 16px;padding:0}
+  .facts li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;color:var(--soft);font-size:14px}
+  .facts strong{display:block;color:var(--ink);font-size:16px}
+  section{padding:52px 0 8px;scroll-margin-top:8px}
+  .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 8px}
+  .tools label{flex:1 1 240px;max-width:340px}
+  label,legend{font-size:14px;font-weight:700}
+  label{display:grid;gap:5px}
+  input,select{font:inherit;font-size:16px;font-weight:400;width:100%;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--field);background:#fff;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button,.slots button,.card button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:99px;padding:8px 15px}
+  .chips button:hover,.card button:hover,.slots button:hover:enabled{background:var(--mint)}
+  .chips button[aria-pressed="true"],.slots button[aria-pressed="true"]{background:var(--teal);color:#fff}
+  #count{font-size:14px;margin:0 0 12px}
+  .cards{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin:0}
+  .card{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+  .card p{font-size:15px;flex:1}
+  .card.selected{border:2px solid var(--teal);padding:21px}
+  .icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px;background:var(--mint)}
+  .icon.peach{background:var(--peach)}
+  .icon.sky{background:var(--sky)}
+  .icon svg{width:28px;height:28px;fill:none;stroke:var(--teal-dark);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .team{display:grid;gap:14px;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:20px 0 0}
+  .team li{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+  .team svg{width:96px;height:96px;margin-bottom:10px}
+  .team p{font-size:14px;margin:0}
+  .team .role{color:var(--teal);font-weight:700;margin-bottom:6px}
+  .faq{max-width:720px;margin-top:18px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;padding:15px 18px;display:flex;justify-content:space-between;gap:14px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--teal);font-size:22px;line-height:1}
+  details[open] summary::after{content:"\2212"}
+  details p{padding:0 18px 16px;margin:0}
+  .panel{background:var(--mint);border-radius:28px;padding:32px;margin-top:56px;display:grid;grid-template-columns:.8fr 1.2fr;gap:32px;align-items:start}
+  .panel>*{min-width:0}
+  .box{background:#fff;border-radius:22px;padding:24px}
+  form{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+  form>*{min-width:0}
+  .full{grid-column:1/-1}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:8px}
+  .slots button{padding:9px 4px}
+  .slots button:disabled{border-color:var(--line);color:#8b9a93;background:#f3f5f1;cursor:not-allowed;text-decoration:line-through}
+  fieldset{border:0;padding:0;margin:0}
+  .err{display:block;color:var(--error);font-size:13px;font-weight:700;margin-top:4px}
+  .err:empty{display:none}
+  [aria-invalid="true"]{border-color:var(--error);border-width:2px}
+  .note{font-size:13px;margin:0}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+  .check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--teal)}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 18px}
+  dt{font-weight:700}
+  dd{margin:0;overflow-wrap:anywhere}
+  noscript p{color:var(--error);font-weight:700}
+  footer{border-top:1px solid var(--line);margin-top:52px;padding:24px 0 32px;font-size:13px;color:var(--soft);text-align:center}
+  footer p{margin:0 0 4px}
+  :focus-visible{outline:3px solid #c2571a;outline-offset:2px}
+  @media (max-width:900px){
+    .cards,.team{grid-template-columns:repeat(2,1fr)}
+    .panel{grid-template-columns:1fr}
+  }
+  @media (max-width:700px){
+    .hero{grid-template-columns:1fr;gap:20px}
+    .facts,.cards{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .team,form{grid-template-columns:1fr}
+    .panel{padding:14px;border-radius:20px}
+    .box{padding:16px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo">DEMO PAGE: fictional business, nothing is sent</div>
+<div class="wrap">
+  <nav aria-label="Main">
+    <span class="logo">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#1f6f66"/><path d="M17 27V14M17 18c-6 0-9-3-9-9 6 0 9 3 9 9Zm0-3c0-5 3-8 9-8 0 6-3 8-9 8Z" fill="none" stroke="#fbf8f2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      Larkmeadow Clinic
+    </span>
+    <ul>
+      <li><a href="#specialties">Specialties</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#request">Request a visit</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <div>
+        <span class="tag">A neighborhood health clinic</span>
+        <h1>Unhurried care, close to home.</h1>
+        <p>Family medicine, children's visits, physiotherapy and more, under one quiet roof. Pick a day and time that suit you.</p>
+        <div class="actions">
+          <a class="btn" href="#request">Request an appointment</a>
+          <a class="btn ghost" href="#specialties">See specialties</a>
+        </div>
+      </div>
+      <svg viewBox="0 0 480 420" role="img" aria-label="Illustration of a small clinic among green hills under a warm sun">
+        <defs><clipPath id="frame"><path d="M0 210C0 90 100 0 240 0s240 90 240 210v170a40 40 0 0 1-40 40H40a40 40 0 0 1-40-40Z"/></clipPath></defs>
+        <g clip-path="url(#frame)">
+          <rect width="480" height="420" fill="#e2eef6"/>
+          <circle cx="352" cy="108" r="46" fill="#ffd9a8"/>
+          <path d="M70 118c0-18 26-22 33-8 10-16 40-9 37 9 20 0 20 22 0 22H74c-20 0-22-22-4-23Z" fill="#fff"/>
+          <path d="M0 270c90-80 180-70 260-20 80-60 150-60 220-20v190H0Z" fill="#bcdccb"/>
+          <path d="M0 330c120-60 230-30 300 0 70-30 130-30 180-14v104H0Z" fill="#92c3ab"/>
+          <rect x="146" y="218" width="190" height="122" rx="8" fill="#fff"/>
+          <path d="M132 224 241 150l109 74Z" fill="#e8946a"/>
+          <circle cx="241" cy="196" r="17" fill="#fff"/>
+          <path d="M241 186v20M231 196h20" stroke="#1f6f66" stroke-width="6" stroke-linecap="round"/>
+          <path d="M218 340v-58a23 23 0 0 1 46 0v58Z" fill="#1f6f66"/>
+          <g fill="#cfe4ee" stroke="#1f6f66" stroke-width="3"><rect x="164" y="248" width="36" height="42" rx="6"/><rect x="282" y="248" width="36" height="42" rx="6"/></g>
+          <path d="M218 340h46l34 80H184Z" fill="#fbf8f2"/>
+          <g stroke="#1f6f66" stroke-width="5" stroke-linecap="round"><path d="M84 330v-60M402 336v-46"/></g>
+          <ellipse cx="84" cy="254" rx="32" ry="44" fill="#3f8f7a"/>
+          <ellipse cx="402" cy="276" rx="26" ry="34" fill="#3f8f7a"/>
+          <g fill="#fbe6d6"><circle cx="50" cy="374" r="7"/><circle cx="76" cy="392" r="5"/><circle cx="420" cy="378" r="7"/><circle cx="392" cy="396" r="5"/></g>
+        </g>
+      </svg>
+    </div>
+
+    <ul class="facts" aria-label="Visit information">
+      <li><strong>Opening hours</strong>Mon to Fri 8:00–18:00 · Sat 9:00–13:00</li>
+      <li><strong>Find us</strong>42 Imaginary Lane, Exampleton (fictional address)</li>
+      <li><strong>Requests</strong>Online form only in this demo. No phone line.</li>
+    </ul>
+
+    <section id="specialties" aria-labelledby="h-spec">
+      <h2 id="h-spec">Specialties</h2>
+      <p>Search by name or topic, or pick a group.</p>
+      <div class="tools">
+        <label for="search">Search specialties<input id="search" type="search" placeholder="Try “skin” or “child”" autocomplete="off"></label>
+        <div class="chips" role="group" aria-label="Filter by group">
+          <button type="button" data-group="all" aria-pressed="true">All</button>
+          <button type="button" data-group="everyday" aria-pressed="false">Everyday care</button>
+          <button type="button" data-group="family" aria-pressed="false">Children &amp; family</button>
+          <button type="button" data-group="living" aria-pressed="false">Movement &amp; lifestyle</button>
+        </div>
+      </div>
+      <p id="count" role="status"></p>
+      <ul class="cards" id="cards">
+        <li class="card" data-groups="everyday family" data-words="general doctor gp checkup adult">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a5 5 0 0 0 9 0v-2"/><circle cx="20" cy="11.5" r="2.2"/></svg></span>
+          <h3>Family medicine</h3><p>General visits and routine check-ups for adults and families.</p>
+          <button type="button" data-pick="Family medicine">Request <span class="skip">Family medicine</span></button>
+        </li>
+        <li class="card" data-groups="family" data-words="child children kids baby growth">
+          <span class="icon peach"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5c2 2 5 2 7 0M12 3c-2 2 0 4 2 3"/></svg></span>
+          <h3>Pediatrics</h3><p>Visits for babies, children and teenagers, with a parent or guardian.</p>
+          <button type="button" data-pick="Pediatrics">Request <span class="skip">Pediatrics</span></button>
+        </li>
+        <li class="card" data-groups="everyday" data-words="skin hair nails">
+          <span class="icon sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12ZM9 15a3 3 0 0 0 3 3"/></svg></span>
+          <h3>Dermatology</h3><p>Consultations about skin, hair and nails.</p>
+          <button type="button" data-pick="Dermatology">Request <span class="skip">Dermatology</span></button>
+        </li>
+        <li class="card" data-groups="living" data-words="movement exercise muscle joint back sport">
+          <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="m8 21 3-6 3 2 1 4M11 15l1-7-4 2-1 3M12 8l3 3 3 1"/></svg></span>
+          <h3>Physiotherapy</h3><p>One-to-one sessions focused on movement and exercise.</p>
+          <button type="button" data-pick="Physiotherapy">Request <span class="skip">Physiotherapy</span></button>
+        </li>
+        <li class="card" data-groups="living family" data-words="food diet eating meals">
+          <span class="icon peach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.7 2-.7s1 .7 2 .7c2 0 6-4 6-9s-5-7-8-4ZM12 8c0-3 1-5 4-5"/></svg></span>
+          <h3>Nutrition</h3><p>Conversations about food habits and everyday meal planning.</p>
+          <button type="button" data-pick="Nutrition">Request <span class="skip">Nutrition</span></button>
+        </li>
+        <li class="card" data-groups="everyday living" data-words="teeth tooth mouth dentist">
+          <span class="icon sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c2 0 3 1 5 1s3-1 5-1c3 0 4 3 3 7-.5 2-1.500 3-2 6-.3 2-.7 5-2 5-1.700 0-1.500-6-4-6s-2.300 6-4 6c-1.300 0-1.700-3-2-5-.5-3-1.500-4-2-6-1-4 0-7 3-7Z"/></svg></span>
+          <h3>Dental care</h3><p>Dental check-ups and cleaning appointments.</p>
+          <button type="button" data-pick="Dental care">Request <span class="skip">Dental care</span></button>
+        </li>
+      </ul>
+      <p id="none" hidden>No specialty matches your search. <button type="button" class="btn ghost" id="clear">Clear filters</button></p>
+    </section>
+
+    <section id="team" aria-labelledby="h-team">
+      <h2 id="h-team">The team</h2>
+      <p>These people are invented for the demo. The portraits are simple drawings.</p>
+      <ul class="team">
+        <li>
+          <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3f1ea"/><path d="M18 88c3-22 15-30 30-30s27 8 30 30a48 48 0 0 1-60 0Z" fill="#1f6f66"/><circle cx="48" cy="39" r="19" fill="#c98d68"/><path d="M28 40c-2-27 42-27 40 0-8-2-14-6-18-13-4 8-12 12-22 13Z" fill="#3b2a24"/></svg>
+          <h3>Dr. Noor Vasquell</h3><p class="role">Family medicine</p><p>Likes leaving time for questions.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#fbe6d6"/><path d="M18 88c3-22 15-30 30-30s27 8 30 30a48 48 0 0 1-60 0Z" fill="#c4643c"/><circle cx="48" cy="39" r="19" fill="#f0c4a0"/><path d="M29 38c-1-25 39-25 38 0-13 0-27-4-32-11-1 5-3 8-6 11Z" fill="#8a4b25"/></svg>
+          <h3>Dr. Teo Brannock</h3><p class="role">Pediatrics</p><p>Keeps a drawer full of crayons.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e2eef6"/><path d="M18 88c3-22 15-30 30-30s27 8 30 30a48 48 0 0 1-60 0Z" fill="#3d6f91"/><circle cx="48" cy="18" r="9" fill="#1e1a22"/><circle cx="48" cy="39" r="19" fill="#8d5a3f"/><path d="M29 37c0-24 38-24 38 0-10-10-28-10-38 0Z" fill="#1e1a22"/></svg>
+          <h3>Dr. Imani Okereth</h3><p class="role">Dermatology</p><p>Explains things with small sketches.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#e3f1ea"/><path d="M18 88c3-22 15-30 30-30s27 8 30 30a48 48 0 0 1-60 0Z" fill="#5b7f4a"/><circle cx="48" cy="39" r="19" fill="#e3ab83"/><path d="M29 35c2-22 36-22 38 0-12-6-26-6-38 0Z" fill="#c9b08a"/><path d="M38 48c4 9 16 9 20 0-6 2-14 2-20 0Z" fill="#c9b08a"/></svg>
+          <h3>Ruben Ashgrove</h3><p class="role">Physiotherapy</p><p>Writes exercise notes in plain words.</p>
+        </li>
+      </ul>
+      <p style="margin-top:14px">Nutrition and dental care requests go to whoever is available that day.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="h-faq">
+      <h2 id="h-faq">Common questions</h2>
+      <div class="faq">
+        <details name="faq"><summary>Is this a real clinic?</summary><p>No. Larkmeadow Clinic, its team and its address are fictional. This page is a design and code demonstration.</p></details>
+        <details name="faq"><summary>What happens when I send the form?</summary><p>Nothing leaves your browser. You see a preview of your request, and it is gone when you reload or close the page.</p></details>
+        <details name="faq"><summary>Do I need to describe my symptoms?</summary><p>No. The form does not ask for health information, and please do not add any.</p></details>
+        <details name="faq"><summary>Is a requested time confirmed?</summary><p>No. On a live site, a request like this would be reviewed by reception before it counts as an appointment.</p></details>
+        <details name="faq"><summary>What about emergencies?</summary><p>This page cannot help in an emergency. Contact your local emergency services.</p></details>
+      </div>
+    </section>
+
+    <section id="request" class="panel" aria-labelledby="h-req">
+      <div>
+        <h2 id="h-req">Request an appointment</h2>
+        <p>Choose a specialty, a day and a time. You will see a preview before anything else happens, and nothing is sent or stored.</p>
+        <p class="note">Please do not enter health information.</p>
+      </div>
+      <div class="box">
+        <noscript><p>The form needs JavaScript.</p></noscript>
+        <form id="form" novalidate autocomplete="off">
+          <label class="full" for="name">Full name
+            <input id="name" maxlength="60" aria-describedby="e-name"><span class="err" id="e-name"></span></label>
+          <label class="full" for="email">Email (use a made-up one)
+            <input id="email" type="email" maxlength="80" placeholder="you@example.com" aria-describedby="e-email"><span class="err" id="e-email"></span></label>
+          <label for="specialty">Specialty
+            <select id="specialty" aria-describedby="e-specialty"><option value="">Choose one</option></select><span class="err" id="e-specialty"></span></label>
+          <label for="clinician">Clinician
+            <select id="clinician"></select></label>
+          <label class="full" for="date">Date
+            <input id="date" type="date" aria-describedby="e-date"><span class="err" id="e-date"></span></label>
+          <fieldset class="full" id="timeset" aria-describedby="slothint e-time">
+            <legend>Time</legend>
+            <p class="note" id="slothint"></p>
+            <div class="slots" id="slots"></div>
+            <span class="err" id="e-time"></span>
+          </fieldset>
+          <label class="full check"><input type="checkbox" id="ack" aria-describedby="e-ack"><span>I understand this is a demo and no appointment is booked.<span class="err" id="e-ack"></span></span></label>
+          <div class="full"><button class="btn" type="submit" id="send" disabled>Preview request</button></div>
+        </form>
+        <div id="preview" hidden>
+          <h3 id="h-preview" tabindex="-1">Preview only: nothing was sent</h3>
+          <dl id="summary"></dl>
+          <p>On a live site, this is where you would confirm and the clinic would reply by email.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="edit">Edit request</button>
+            <button type="button" class="btn ghost" id="again">Start over</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Demonstration website. Larkmeadow Clinic is not a real business.</strong></p>
+    <p>The people and the address are invented. No medical service or advice is offered.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+
+  /* Specialty search and group filter */
+  var cards = all('#cards .card'), group = 'all';
+  function filter() {
+    var q = $('search').value.trim().toLowerCase(), shown = 0;
+    cards.forEach(function (c) {
+      var text = (c.querySelector('h3').textContent + ' ' + c.querySelector('p').textContent + ' ' + c.dataset.words).toLowerCase();
+      var ok = (group === 'all' || c.dataset.groups.split(' ').indexOf(group) > -1) && text.indexOf(q) > -1;
+      c.hidden = !ok;
+      if (ok) shown++;
+    });
+    $('none').hidden = shown > 0;
+    $('count').textContent = 'Showing ' + shown + ' of ' + cards.length + ' specialties';
+  }
+  function setGroup(g) {
+    group = g;
+    all('[data-group]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.group === g)); });
+    filter();
+  }
+  all('[data-group]').forEach(function (b) { b.addEventListener('click', function () { setGroup(b.dataset.group); }); });
+  $('search').addEventListener('input', filter);
+  $('clear').addEventListener('click', function () { $('search').value = ''; setGroup('all'); $('search').focus(); });
+  filter();
+
+  /* Specialty and clinician selects */
+  var CLINICIANS = {
+    'Family medicine': 'Dr. Noor Vasquell',
+    'Pediatrics': 'Dr. Teo Brannock',
+    'Dermatology': 'Dr. Imani Okereth',
+    'Physiotherapy': 'Ruben Ashgrove'
+  };
+  cards.forEach(function (c) { $('specialty').add(new Option(c.querySelector('h3').textContent)); });
+  function specialtyChanged() {
+    var s = $('specialty').value, select = $('clinician');
+    select.length = 0;
+    select.add(new Option('No preference'));
+    if (CLINICIANS[s]) select.add(new Option(CLINICIANS[s]));
+    cards.forEach(function (c) { c.classList.toggle('selected', c.querySelector('h3').textContent === s); });
+  }
+  $('specialty').addEventListener('change', specialtyChanged);
+  all('[data-pick]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      showForm();
+      $('specialty').value = b.dataset.pick;
+      specialtyChanged();
+      setError('specialty', '');
+      $('request').scrollIntoView();
+      $('specialty').focus({ preventScroll: true });
+    });
+  });
+  specialtyChanged();
+
+  /* Date and time slots. Clinic hours use the visitor's local clock. */
+  var time = '';
+  var last = new Date();
+  last.setDate(last.getDate() + 90);
+  $('date').min = iso(new Date());
+  $('date').max = iso(last);
+
+  function dateProblem() {
+    var v = $('date').value;
+    if (!v) return 'Choose a date.';
+    if (v < $('date').min) return 'Choose today or a later date.';
+    if (v > $('date').max) return 'Choose a date within the next 90 days.';
+    if (new Date(v + 'T12:00').getDay() === 0) return 'The clinic is closed on Sundays.';
+    return '';
+  }
+  function slotsFor(date) {
+    return new Date(date + 'T12:00').getDay() === 6
+      ? ['09:00', '09:45', '10:30', '11:15', '12:00']
+      : ['08:00', '09:00', '10:00', '11:00', '13:30', '14:30', '15:30', '16:30', '17:15'];
+  }
+  function isPast(date, t) { return new Date(date + 'T' + t) <= new Date(); }
+  function drawSlots() {
+    var date = $('date').value, box = $('slots'), open = 0, list = [];
+    box.textContent = '';
+    if (!dateProblem()) list = slotsFor(date);
+    if (list.indexOf(time) < 0 || isPast(date, time)) time = '';
+    list.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t;
+      b.disabled = isPast(date, t);
+      if (!b.disabled) open++;
+      b.setAttribute('aria-pressed', String(t === time));
+      b.addEventListener('click', function () {
+        time = t;
+        all('#slots button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        setError('time', '');
+      });
+      box.appendChild(b);
+    });
+    $('slothint').textContent = !list.length ? 'Pick a date to see times.'
+      : open ? 'Select one time.' : 'No times left on this day. Choose another date.';
+  }
+  $('date').addEventListener('change', function () {
+    drawSlots();
+    setError('date', $('date').value ? dateProblem() : '');
+  });
+
+  /* Validation and preview */
+  function setError(key, message) {
+    $('e-' + key).textContent = message;
+    var field = key === 'time' ? $('timeset') : $(key);
+    if (message) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
+  function check() {
+    var name = $('name').value.trim(), email = $('email').value.trim();
+    var errors = {
+      name: name.length < 2 ? 'Enter your name.' : '',
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter an email like you@example.com.',
+      specialty: $('specialty').value ? '' : 'Choose a specialty.',
+      date: dateProblem(),
+      time: '',
+      ack: $('ack').checked ? '' : 'Tick this box to continue.'
+    };
+    if (!errors.date && (!time || isPast($('date').value, time))) errors.time = 'Choose a time.';
+    var first = null;
+    Object.keys(errors).forEach(function (key) {
+      setError(key, errors[key]);
+      if (errors[key] && !first) first = key;
+    });
+    return first;
+  }
+  ['name', 'email', 'specialty', 'ack'].forEach(function (key) {
+    $(key).addEventListener('input', function () { setError(key, ''); });
+  });
+
+  function showForm() {
+    $('preview').hidden = true;
+    $('form').hidden = false;
+  }
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var first = check();
+    if (first) {
+      drawSlots();
+      var target = first === 'time' ? document.querySelector('#slots button:enabled') || $('date') : $(first);
+      target.focus();
+      return;
+    }
+    var day = new Date($('date').value + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    var rows = [['Name', $('name').value.trim()], ['Email', $('email').value.trim()], ['Specialty', $('specialty').value],
+      ['Clinician', $('clinician').value], ['Date', day], ['Time', time]];
+    $('summary').textContent = '';
+    rows.forEach(function (row) {
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = row[0];
+      dd.textContent = row[1];
+      $('summary').append(dt, dd);
+    });
+    $('form').hidden = true;
+    $('preview').hidden = false;
+    $('h-preview').focus();
+  });
+  $('edit').addEventListener('click', function () { showForm(); drawSlots(); $('name').focus(); });
+  $('again').addEventListener('click', function () {
+    $('form').reset();
+    time = '';
+    specialtyChanged();
+    drawSlots();
+    ['name', 'email', 'specialty', 'date', 'time', 'ack'].forEach(function (key) { setError(key, ''); });
+    showForm();
+    $('name').focus();
+  });
+
+  drawSlots();
+  $('send').disabled = false;
+})();
+</script>
+</body>
+</html>
